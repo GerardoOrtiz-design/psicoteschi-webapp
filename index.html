@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PsicoTeschi - Estudiante</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <style>
+        /* --- VARIABLES DE COLOR (Basadas en tus capturas) --- */
+        :root {
+            --bg-main: #F5F7FA;
+            --text-dark: #2D3748;
+            --text-light: #718096;
+            --teal-primary: #6B9EAE; /* Color de los botones principales */
+            --teal-dark: #568492;
+            --card-white: #FFFFFF;
+            --mood-selected-ring: #A0C4D0;
+            --success-green: #48BB78;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #E0E0E0; /* Fondo gris para simular el "escritorio" detrás del celular */
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* --- CONTENEDOR TIPO CELULAR --- */
+        .mobile-container {
+            background-color: var(--bg-main);
+            width: 100%;
+            max-width: 414px; /* Ancho típico de un celular grande */
+            height: 850px; /* Altura fija para simular la pantalla */
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow-y: auto; /* Permite scroll si el contenido es largo */
+            position: relative;
+            padding-bottom: 70px; /* Espacio para la barra de navegación inferior */
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        /* --- ESTILOS GENÉRICOS DE TARJETA --- */
+        .card {
+            background-color: var(--card-white);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+
+        h2 {
+            color: var(--text-dark);
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-top: 0;
+        }
+
+        /* --- HEADER --- */
+        .header-card {
+            display: flex;
+            align-items: center;
+            background-color: var(--card-white);
+        }
+        .avatar-icon {
+            background-color: var(--teal-primary);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-right: 15px;
+        }
+        .avatar-icon .material-icons-round { font-size: 32px; }
+
+        /* --- SECCIÓN: MOOD TRACKER (Estado de ánimo) --- */
+        .mood-emojis {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding: 0 10px;
+        }
+        .emoji-btn {
+            font-size: 2.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 5px;
+            border-radius: 50%;
+            opacity: 0.6;
+            filter: grayscale(20%);
+        }
+        /* Estado seleccionado */
+        .emoji-btn.selected {
+            transform: scale(1.3); /* Hacerlo más grande */
+            opacity: 1;
+            filter: grayscale(0%);
+            box-shadow: 0 0 0 10px var(--mood-selected-ring); /* Anillo exterior */
+            z-index: 2;
+        }
+        .mood-label-container {
+            text-align: center;
+            margin-top: 15px;
+        }
+        .mood-label-bar {
+            height: 4px;
+            width: 50px;
+            background-color: var(--teal-primary);
+            margin: 0 auto 5px auto;
+            border-radius: 2px;
+        }
+        #currentMoodLabel {
+            color: var(--teal-primary);
+            font-weight: bold;
+        }
+
+        /* --- SECCIÓN: RESUMEN DE HOY (3 Tarjetas pequeñas) --- */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        .section-bar {
+            height: 4px;
+            width: 40px;
+            background-color: var(--teal-primary);
+            border-radius: 2px;
+            opacity: 0.5;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 3 columnas */
+            gap: 15px;
+        }
+        .summary-card {
+            background-color: var(--card-white);
+            border-radius: 20px;
+            padding: 20px 10px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            /* Truco para ocultar la 3ra tarjeta como en la captura */
+            &:nth-child(3) {
+                 mask-image: linear-gradient(to right, black 40%, transparent 100%);
+                 opacity: 0.7;
+            }
+        }
+        .summary-icon-circle {
+            background-color: #EDF7F4; /* Verde muy clarito */
+            color: var(--teal-primary);
+            padding: 12px;
+            border-radius: 50%;
+            margin-bottom: 10px;
+            display: flex;
+        }
+        .summary-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--teal-dark);
+            margin: 5px 0;
+        }
+        .summary-label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        /* --- SECCIÓN: HERRAMIENTAS (Grid 2x2) --- */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* 2 columnas iguales */
+            gap: 20px;
+        }
+        .tool-card {
+            border-radius: 25px;
+            padding: 25px 20px;
+            text-align: center;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .tool-card:hover { transform: translateY(-3px); }
+
+        /* Colores específicos para cada botón */
+        .tool-teal { background-color: var(--teal-primary); }
+        .tool-green { background-color: #8FB49A; }
+        .tool-blue { background-color: #6CB6F5; }
+
+        .tool-icon-box {
+            background-color: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 18px;
+            margin-bottom: 15px;
+        }
+        .tool-card h3 { margin: 10px 0 5px 0; font-size: 1rem; }
+        .tool-card p { margin: 0; font-size: 0.8rem; opacity: 0.8; }
+
+        /* --- BOTTOM NAVIGATION BAR --- */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 70px;
+            background-color: var(--card-white);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+        }
+        .nav-item {
+            color: var(--text-light);
+            background: none;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+        }
+        .nav-item.active {
+            color: var(--teal-primary);
+            background-color: #EAF4F4;
+            border-radius: 15px;
+            padding: 10px 20px;
+        }
+
+        /* --- MODAL (Ventana emergente) --- */
+        /* Está oculto por defecto */
+        .modal-overlay {
+            display: none; 
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5); /* Fondo semitransparente */
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        /* Clase para mostrar el modal cuando se active con JS */
+        .modal-overlay.show { display: flex; }
+
+        .modal-content {
+            background-color: var(--card-white);
+            padding: 30px;
+            border-radius: 30px;
+            text-align: center;
+            width: 80%;
+            max-width: 300px;
+            animation: popIn 0.3s ease-out;
+        }
+        .modal-emoji { font-size: 4rem; margin-bottom: 10px; }
+        .modal-btn {
+            background-color: var(--teal-primary);
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 25px;
+            font-size: 1rem;
+            margin-top: 20px;
+            cursor: pointer;
+            width: 100%;
+        }
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+        <div class="content">
+            
+            <div class="card header-card">
+                <div class="avatar-icon">
+                    <span class="material-icons-round">person</span>
+                </div>
+                <div>
+                    <h2>Bienvenido de vuelta</h2>
+                    <p class="subtitle">¿Cómo te sientes hoy?</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>¿Cómo te sientes?</h2>
+                <p class="subtitle">Registra tu estado de ánimo</p>
+                
+                <div class="mood-emojis">
+                    <button class="emoji-btn" data-mood="Muy mal" data-emoji="😞">😞</button>
+                    <button class="emoji-btn" data-mood="Mal" data-emoji="😐">😐</button>
+                    <button class="emoji-btn selected" data-mood="Bien" data-emoji="😊">😊</button>
+                    <button class="emoji-btn" data-mood="Muy bien" data-emoji="😄">😄</button>
+                    <button class="emoji-btn" data-mood="Excelente" data-emoji="🤩">🤩</button>
+                </div>
+
+                <div class="mood-label-container">
+                    <div class="mood-label-bar"></div>
+                    <span id="currentMoodLabel">Bien</span>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h2>Resumen de Hoy</h2>
+                <div class="section-bar"></div>
+            </div>
+
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <div class="summary-icon-circle">
+                        <span class="material-icons-round">trending_up</span>
+                    </div>
+                    <div class="summary-value">3/5</div>
+                    <div class="summary-label">Hábitos Hoy<br>Completados</div>
+                </div>
+                 <div class="summary-card">
+                    <div class="summary-icon-circle" style="background-color: #E8F5E9; color: #4CAF50;">
+                        <span class="material-icons-round">event</span>
+                    </div>
+                    <div class="summary-value">2</div>
+                    <div class="summary-label">Citas<br>Próximas</div>
+                </div>
+                 <div class="summary-card">
+                    <div class="summary-value" style="opacity: 0;">.</div>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h2>Herramientas</h2>
+                <div class="section-bar"></div>
+            </div>
+
+            <div class="tools-grid">
+                <div class="tool-card tool-teal">
+                    <div class="tool-icon-box"><span class="material-icons-round">calendar_today</span></div>
+                    <h3>Agendar Cita</h3>
+                    <p>Reserva tu cita con el psicólogo</p>
+                </div>
+                <div class="tool-card tool-teal">
+                    <div class="tool-icon-box"><span class="material-icons-round">favorite</span></div>
+                    <h3>Registro de Hábitos</h3>
+                    <p>Registra tu estado de ánimo y hábitos</p>
+                </div>
+                <div class="tool-card tool-green">
+                    <div class="tool-icon-box"><span class="material-icons-round">lightbulb</span></div>
+                    <h3>Consejos de Salud Mental</h3>
+                    <p>Recursos y tips para tu bienestar</p>
+                </div>
+                <div class="tool-card tool-blue">
+                    <div class="tool-icon-box"><span class="material-icons-round">school</span></div>
+                    <h3>Cursos y Talleres</h3>
+                    <p>Inscríbete a actividades formativas</p>
+                </div>
+            </div>
+
+        </div> <nav class="bottom-nav">
+            <button class="nav-item active"><span class="material-icons-round">home</span></button>
+            <button class="nav-item"><span class="material-icons-round">calendar_month</span></button>
+            <button class="nav-item"><span class="material-icons-round">bar_chart</span></button>
+            <button class="nav-item"><span class="material-icons-round">person</span></button>
+        </nav>
+
+        <div class="modal-overlay" id="successModal">
+            <div class="modal-content">
+                <div class="modal-emoji" id="modalEmojiDisplay">🤩</div>
+                <h2>¡Estado guardado!</h2>
+                <p>Tu estado de ánimo es: <strong id="modalMoodText">Excelente 🤩</strong></p>
+                <button class="modal-btn" id="closeModalBtn">Aceptar</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 1. Obtener referencias a los elementos del HTML
+        const emojiButtons = document.querySelectorAll('.emoji-btn');
+        const moodLabel = document.getElementById('currentMoodLabel');
+        const modal = document.getElementById('successModal');
+        const modalEmojiDisplay = document.getElementById('modalEmojiDisplay');
+        const modalMoodText = document.getElementById('modalMoodText');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+
+        // 2. Lógica para los botones de estado de ánimo
+        emojiButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // a) Quitar la clase 'selected' de todos los botones
+                emojiButtons.forEach(btn => btn.classList.remove('selected'));
+                
+                // b) Añadir la clase 'selected' al botón que se acaba de presionar
+                this.classList.add('selected');
+
+                // c) Obtener los datos del botón (data-mood y data-emoji)
+                const selectedMood = this.getAttribute('data-mood');
+                const selectedEmoji = this.getAttribute('data-emoji');
+
+                // d) Actualizar la etiqueta de texto debajo de los emojis
+                moodLabel.textContent = selectedMood;
+
+                // e) Preparar y mostrar el Modal
+                modalEmojiDisplay.textContent = selectedEmoji;
+                modalMoodText.textContent = selectedMood + " " + selectedEmoji;
+                
+                // Mostrar el modal añadiendo la clase CSS que lo hace visible
+                modal.classList.add('show');
+            });
+        });
+
+        // 3. Lógica para cerrar el modal
+        closeModalBtn.addEventListener('click', function() {
+            // Ocultar el modal quitando la clase
+            modal.classList.remove('show');
+        });
+
+    </script>
+</body>
+</html>
